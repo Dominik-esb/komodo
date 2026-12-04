@@ -227,6 +227,9 @@ pub fn core_config() -> &'static CoreConfig {
         env.komodo_oidc_client_secret,
       )
       .unwrap_or(config.oidc_client_secret),
+      oidc_client_assertion_file: env
+        .komodo_oidc_client_assertion_file
+        .unwrap_or(config.oidc_client_assertion_file),
       oidc_use_full_email: env
         .komodo_oidc_use_full_email
         .unwrap_or(config.oidc_use_full_email),

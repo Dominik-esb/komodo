@@ -271,6 +271,16 @@ oidc_client_id = ""
 ## Env: KOMODO_OIDC_CLIENT_SECRET or KOMODO_OIDC_CLIENT_SECRET_FILE
 oidc_client_secret = ""
 
+## Authenticate to the OIDC provider with a client assertion instead of
+## a client secret (eg. Azure / AKS Workload Identity, federated credentials).
+## This is the path of a file containing a token the provider trusts
+## as proof of Komodo's identity. It is read again on every login,
+## so tokens rotated in place work. When set, the client secret is not sent.
+## With AKS Workload Identity, use the path in AZURE_FEDERATED_TOKEN_FILE,
+## usually /var/run/secrets/azure/tokens/azure-identity-token.
+## Env: KOMODO_OIDC_CLIENT_ASSERTION_FILE
+oidc_client_assertion_file = ""
+
 ## If true, use the full email for usernames.
 ## Otherwise, the @address will be stripped,
 ## making usernames more concise.

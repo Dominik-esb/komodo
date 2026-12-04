@@ -358,6 +358,9 @@ impl AuthImpl for KomodoAuthImpl {
         redirect_host: config.oidc_redirect_host.clone(),
         client_id: config.oidc_client_id.clone(),
         client_secret: config.oidc_client_secret.clone(),
+        client_assertion_file: config
+          .oidc_client_assertion_file
+          .clone(),
         use_full_email: config.oidc_use_full_email,
         additional_audiences: config
           .oidc_additional_audiences
