@@ -51,6 +51,31 @@ Check out the [Authentik integration docs](https://integrations.goauthentik.io/i
   - `KOMODO_OIDC_CLIENT_ID=...` what you specified as `Client ID`
   - `KOMODO_OIDC_CLIENT_SECRET=...` that you copied from Keycloak
 
+### Microsoft Entra ID with AKS Workload Identity
+
+When Komodo Core runs on AKS, it can log users in with Entra ID without a client secret,
+using [Workload Identity](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview).
+Core authenticates to Entra with the service account token Kubernetes projects into its pod.
+
+- Create an app registration with the **Web** redirect URI `<KOMODO_HOST>/auth/oidc/callback`.
+- Add a **federated credential** to the app registration for the service account Core runs as:
+  - `Issuer`: the OIDC issuer url of the AKS cluster
+  - `Subject`: `system:serviceaccount:<namespace>:<service account>`
+  - `Audience`: `api://AzureADTokenExchange`
+- Annotate the service account with `azure.workload.identity/client-id: <client id>`,
+  and label the Core pod with `azure.workload.identity/use: "true"`.
+- Set the following environment variables on Komodo Core:
+  - `KOMODO_OIDC_ENABLED=true`
+  - `KOMODO_OIDC_PROVIDER=https://login.microsoftonline.com/<tenant id>/v2.0`
+  - `KOMODO_OIDC_CLIENT_ID=...` the application (client) id of the app registration
+  - `KOMODO_OIDC_CLIENT_ASSERTION_FILE=/var/run/secrets/azure/tokens/azure-identity-token`,
+    the path Workload Identity sets in `AZURE_FEDERATED_TOKEN_FILE`
+
+No `KOMODO_OIDC_CLIENT_SECRET` is needed. The token file is read again on every login,
+so the rotation of the projected token is picked up without restarting Core.
+Any OIDC provider accepting `private_key_jwt` style client assertions
+([RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523)) from a token file works the same way.
+
 ## Limit Periphery IPs
 
 If using a reverse proxy with Komodo Core, you can limit the IPs which can connect to the Periphery endpoint. For example with Caddy:

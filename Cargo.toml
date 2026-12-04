@@ -140,3 +140,9 @@ regex = "1.13.1"
 
 [profile.release]
 strip = "debuginfo"
+# OIDC client assertion from a file (Azure / AKS Workload Identity),
+# backported onto mogh_auth_server 1.8.0 / mogh_auth_client 1.7.0.
+# Upstream: https://github.com/moghtech/lib/pull/12
+[patch.crates-io]
+mogh_auth_client = { git = "https://github.com/Dominik-esb/lib", rev = "810a0baabf29f2b9bb0da61195ea375c5bb411b8" }
+mogh_auth_server = { git = "https://github.com/Dominik-esb/lib", rev = "810a0baabf29f2b9bb0da61195ea375c5bb411b8" }

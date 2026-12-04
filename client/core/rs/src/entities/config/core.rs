@@ -170,6 +170,8 @@ pub struct Env {
   pub komodo_oidc_client_secret: Option<String>,
   /// Override `oidc_client_secret` from file
   pub komodo_oidc_client_secret_file: Option<PathBuf>,
+  /// Override `oidc_client_assertion_file`
+  pub komodo_oidc_client_assertion_file: Option<String>,
   /// Override `oidc_use_full_email`
   pub komodo_oidc_use_full_email: Option<bool>,
   /// Override `oidc_additional_audiences`
@@ -556,6 +558,18 @@ pub struct CoreConfig {
   /// Set OIDC client secret
   #[serde(default)]
   pub oidc_client_secret: String,
+
+  /// Authenticate to the OIDC provider with a client assertion
+  /// instead of a client secret: the path of a file containing a
+  /// token the provider trusts as proof of Komodo's identity
+  /// (a federated credential). When set, the client secret is not sent.
+  ///
+  /// The file is read again on every login, so tokens rotated in
+  /// place work, eg. the service account token projected into a
+  /// Kubernetes pod. With Azure (AKS) Workload Identity, use the path
+  /// in `AZURE_FEDERATED_TOKEN_FILE`.
+  #[serde(default)]
+  pub oidc_client_assertion_file: String,
 
   /// Use the full email for usernames.
   /// Otherwise, the @address will be stripped,
@@ -967,6 +981,7 @@ impl Default for CoreConfig {
       oidc_redirect_host: Default::default(),
       oidc_client_id: Default::default(),
       oidc_client_secret: Default::default(),
+      oidc_client_assertion_file: Default::default(),
       oidc_use_full_email: Default::default(),
       oidc_additional_audiences: Default::default(),
       oidc_auto_redirect: Default::default(),
@@ -1071,6 +1086,7 @@ impl CoreConfig {
       oidc_client_secret: empty_or_redacted(
         &config.oidc_client_secret,
       ),
+      oidc_client_assertion_file: config.oidc_client_assertion_file,
       oidc_use_full_email: config.oidc_use_full_email,
       oidc_additional_audiences: config
         .oidc_additional_audiences
